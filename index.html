@@ -40,12 +40,12 @@
       background: radial-gradient(circle at top, #1f3a2f 0%, #101c17 75%);
       color: var(--text-dark);
       min-height: 100vh;
-      padding: 20px 14px 56px;
+      padding: 20px 14px 48px;
       line-height: 1.45;
     }
 
     .app-wrapper {
-      max-width: 860px;
+      max-width: 820px;
       margin: 0 auto;
     }
 
@@ -150,17 +150,8 @@
     }
 
     /* INDÍTÓ ŰRLAP */
-    .start-grid {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 14px;
+    .start-field {
       margin-bottom: 16px;
-    }
-
-    @media (max-width: 600px) {
-      .start-grid {
-        grid-template-columns: 1fr;
-      }
     }
 
     .field-label {
@@ -476,11 +467,6 @@
       background: linear-gradient(135deg, #f0cb57, #d6aa2b);
     }
 
-    .btn-sm {
-      font-size: 0.82rem;
-      padding: 8px 14px;
-    }
-
     /* JÁTÉK VÉGE ÖSSZEGZŐ */
     .end-summary-box {
       background: #f4efe4;
@@ -532,127 +518,6 @@
       color: #842029;
     }
 
-    /* KITÖLTÉSEK TÁBLÁZATA */
-    .stats-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 540px) {
-      .stats-bar {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .stat-chip {
-      background: #f3ede0;
-      border: 1px solid #dfd4c0;
-      border-radius: 12px;
-      padding: 10px 14px;
-      text-align: center;
-    }
-
-    .stat-chip .stat-val {
-      font-size: 1.25rem;
-      font-weight: 900;
-      color: #1c4432;
-    }
-
-    .stat-chip .stat-lbl {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
-    .table-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .table-scroll {
-      overflow-x: auto;
-      border: 1px solid #ddd2be;
-      border-radius: 14px;
-      background: #ffffff;
-    }
-
-    table.results-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-      text-align: left;
-    }
-
-    table.results-table thead {
-      background: #214e3a;
-      color: #ffffff;
-    }
-
-    table.results-table th {
-      padding: 11px 12px;
-      font-weight: 800;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      white-space: nowrap;
-    }
-
-    table.results-table td {
-      padding: 11px 12px;
-      border-bottom: 1px solid #eee7da;
-      vertical-align: middle;
-    }
-
-    table.results-table tbody tr:nth-child(even) {
-      background: #faf7f0;
-    }
-
-    table.results-table tbody tr.latest-row {
-      background: #fff9db;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .status-win {
-      background: #d1e7dd;
-      color: #0f5132;
-    }
-
-    .status-lose {
-      background: #f8d7da;
-      color: #842029;
-    }
-
-    .emoji-seq {
-      font-size: 0.82rem;
-      line-height: 1.25;
-      letter-spacing: 1px;
-      white-space: nowrap;
-    }
-
-    .empty-table-msg {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--text-muted);
-      font-size: 0.92rem;
-    }
-
     .hidden {
       display: none !important;
     }
@@ -683,17 +548,10 @@
         </div>
       </div>
 
-      <div class="start-grid">
-        <div>
-          <label class="field-label" for="player-name-input">Játékos / Tanár neve *</label>
-          <input type="text" id="player-name-input" class="text-input" placeholder="Pl. Kovács Anna"
-            onkeydown="if(event.key==='Enter') startGame()" />
-        </div>
-        <div>
-          <label class="field-label" for="player-role-input">Szak / Osztály / Megjegyzés (opcionális)</label>
-          <input type="text" id="player-role-input" class="text-input" placeholder="Pl. Magyar–történelem"
-            onkeydown="if(event.key==='Enter') startGame()" />
-        </div>
+      <div class="start-field">
+        <label class="field-label" for="player-name-input">Játékos / Tanár neve *</label>
+        <input type="text" id="player-name-input" class="text-input" placeholder="Pl. Kovács Anna"
+          onkeydown="if(event.key==='Enter') startGame()" />
       </div>
 
       <div id="start-error" class="toast-pill toast-error hidden" style="margin-bottom: 14px;">
@@ -754,68 +612,13 @@
       <div id="end-summary" class="end-summary-box hidden">
         <h3 id="end-title"></h3>
         <p id="end-subtitle" style="color: var(--text-muted); font-size: 0.94rem; margin-bottom: 10px;"></p>
-        <div id="end-sync-badge" class="sync-status-badge sync-pending">⏳ Mentés a Google Táblázatba...</div>
+        <div id="end-sync-badge" class="sync-status-badge sync-pending">⏳ Eredmény rögzítése...</div>
         <div id="end-emoji-grid" class="guess-history-visual"></div>
         <div class="controls-row">
           <button type="button" class="btn btn-gold" onclick="prepareNextPlayer()">
-            🔄 Új kitöltés indítása (következő játékos)
-          </button>
-          <button type="button" class="btn btn-outline" onclick="scrollToResultsTable()">
-            📊 Ugrás a kitöltések táblázatához ↓
+            🔄 Új kitöltés indítása
           </button>
         </div>
-      </div>
-    </section>
-
-    <!-- 3. KITÖLTÉSEKET ÖSSZEGYŰJTŐ TÁBLÁZAT (GOOGLE SHEETS) -->
-    <section id="results-section" class="panel-card">
-      <div class="section-heading">
-        <h2>📋 Kitöltések összesítő táblázata</h2>
-        <span id="connection-status-pill" class="sync-status-badge sync-pending">⏳ Kapcsolódás a Google Táblázathoz...</span>
-      </div>
-
-      <div class="stats-bar">
-        <div class="stat-chip">
-          <div class="stat-val" id="stat-total-plays">0</div>
-          <div class="stat-lbl">Összes kitöltés</div>
-        </div>
-        <div class="stat-chip">
-          <div class="stat-val" id="stat-win-count">0</div>
-          <div class="stat-lbl">Teljesített (4/4)</div>
-        </div>
-        <div class="stat-chip">
-          <div class="stat-val" id="stat-avg-mistakes">–</div>
-          <div class="stat-lbl">Átlagos hibaszám</div>
-        </div>
-      </div>
-
-      <div class="table-toolbar">
-        <span style="font-size: 0.84rem; color: var(--text-muted); font-weight: 600;">
-          Minden befejezett játék automatikusan mentődik a Google Táblázat „Eredmények” munkalapjára.
-        </span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="loadResultsFromSheet(false)">
-          🔄 Táblázat frissítése
-        </button>
-      </div>
-
-      <div id="table-feedback" class="toast-pill toast-success hidden" style="margin-bottom: 10px;"></div>
-
-      <div class="table-scroll">
-        <table class="results-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Játékos neve</th>
-              <th>Szak / Megjegyzés</th>
-              <th>Eredmény</th>
-              <th>Hibák</th>
-              <th>Tippelési menet</th>
-              <th>Idő</th>
-              <th>Időpont</th>
-            </tr>
-          </thead>
-          <tbody id="results-tbody"></tbody>
-        </table>
       </div>
     </section>
   </div>
@@ -824,7 +627,7 @@
     // =========================================================================
     // IDE ILLESZD BE A GOOGLE APPS SCRIPT WEBALKALMAZÁS (/exec) LINKJÉT!
     // =========================================================================
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw2W45ipxkTBntEJy9Pakir44oTQiPWje3nD2j1h0Iu6tFe8alSX5EKqMSU2ZG2lSMqkw/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8PKPArjl8kMn1s8_-Oj68edXRqG0cGN89zO-37NGO5ZZKHluaEHlgrpMrWhpiYQgTTA/exec";
 
     const MAX_MISTAKES = 4;
 
@@ -864,7 +667,6 @@
     ];
 
     let currentPlayerName = "";
-    let currentPlayerRole = "";
     let remainingTiles = [];
     let selectedWords = [];
     let solvedCategories = [];
@@ -875,20 +677,10 @@
     let timerInterval = null;
     let gameEnded = false;
     let resultSaved = false;
-    let latestRecordSignature = null;
     let toastTimeout = null;
-    let allRecords = [];
 
     function isScriptConfigured() {
       return SCRIPT_URL && SCRIPT_URL.startsWith("https://script.google.com/");
-    }
-
-    function showTableFeedback(msg, isError = false) {
-      const el = document.getElementById("table-feedback");
-      el.className = isError ? "toast-pill toast-error" : "toast-pill toast-success";
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 3500);
     }
 
     /**
@@ -897,10 +689,7 @@
     async function saveRecordToSheet(record) {
       const syncBadge = document.getElementById("end-sync-badge");
       syncBadge.className = "sync-status-badge sync-pending";
-      syncBadge.textContent = "⏳ Mentés a Google Táblázatba...";
-
-      allRecords = [...allRecords, record];
-      renderResultsTable(allRecords);
+      syncBadge.textContent = "⏳ Eredmény rögzítése...";
 
       if (!isScriptConfigured()) {
         syncBadge.className = "sync-status-badge sync-error";
@@ -921,8 +710,7 @@
         const data = await response.json();
         if (data && data.status === "ok") {
           syncBadge.className = "sync-status-badge sync-ok";
-          syncBadge.textContent = "✅ Sikeresen rögzítve a Google Táblázatban!";
-          await loadResultsFromSheet(true);
+          syncBadge.textContent = "✅ Eredmény sikeresen rögzítve!";
         } else {
           throw new Error((data && data.message) || "Hiba történt a mentéskor.");
         }
@@ -937,51 +725,10 @@
             body: JSON.stringify(record)
           });
           syncBadge.className = "sync-status-badge sync-ok";
-          syncBadge.textContent = "✅ Elküldve a Google Táblázatba!";
-          setTimeout(() => loadResultsFromSheet(true), 1500);
+          syncBadge.textContent = "✅ Eredmény sikeresen elküldve!";
         } catch (fallbackErr) {
           syncBadge.className = "sync-status-badge sync-error";
-          syncBadge.textContent = "⚠️ Nem sikerült csatlakozni a Google Táblázathoz.";
-        }
-      }
-    }
-
-    /**
-     * Összes kitöltés betöltése a Google Táblázatból (Apps Script Web App GET)
-     */
-    async function loadResultsFromSheet(silent = true) {
-      const pill = document.getElementById("connection-status-pill");
-
-      if (!isScriptConfigured()) {
-        pill.className = "sync-status-badge sync-error";
-        pill.textContent = "⚠️ Add meg a SCRIPT_URL-t az index.html fájlban";
-        renderResultsTable(allRecords);
-        return;
-      }
-
-      try {
-        const response = await fetch(SCRIPT_URL, {
-          method: "GET",
-          redirect: "follow"
-        });
-        const data = await response.json();
-
-        if (data && data.status === "ok" && Array.isArray(data.records)) {
-          allRecords = data.records;
-          renderResultsTable(allRecords);
-          pill.className = "sync-status-badge sync-ok";
-          pill.textContent = "🟢 Google Táblázat csatlakoztatva";
-          if (!silent) {
-            showTableFeedback("✅ A Google Táblázat adatai frissültek!");
-          }
-        } else {
-          throw new Error("Érvénytelen válasz a táblázattól.");
-        }
-      } catch (err) {
-        pill.className = "sync-status-badge sync-error";
-        pill.textContent = "⚠️ Kapcsolódási hiba (ellenőrizd a jogosultságot: Bárki)";
-        if (!silent) {
-          showTableFeedback("⚠️ Nem sikerült lekérdezni a Google Táblázatot.", true);
+          syncBadge.textContent = "⚠️ Nem sikerült rögzíteni az eredményt.";
         }
       }
     }
@@ -1030,11 +777,8 @@
 
     function startGame() {
       const nameInput = document.getElementById("player-name-input");
-      const roleInput = document.getElementById("player-role-input");
       const errEl = document.getElementById("start-error");
-
       const nameVal = nameInput.value.trim();
-      const roleVal = roleInput.value.trim();
 
       if (!nameVal) {
         errEl.classList.remove("hidden");
@@ -1044,7 +788,6 @@
 
       errEl.classList.add("hidden");
       currentPlayerName = nameVal;
-      currentPlayerRole = roleVal;
 
       remainingTiles = [];
       CATEGORIES.forEach(cat => {
@@ -1071,8 +814,7 @@
       gameEnded = false;
       resultSaved = false;
 
-      document.getElementById("hud-player-display").textContent =
-        currentPlayerRole ? `${currentPlayerName} (${currentPlayerRole})` : currentPlayerName;
+      document.getElementById("hud-player-display").textContent = currentPlayerName;
 
       document.getElementById("start-panel").classList.add("hidden");
       document.getElementById("game-panel").classList.remove("hidden");
@@ -1270,10 +1012,8 @@
       if (!resultSaved) {
         resultSaved = true;
         const ts = formatTimestamp(new Date());
-        latestRecordSignature = `${currentPlayerName}_${ts}`;
         const record = {
           name: currentPlayerName,
-          role: currentPlayerRole || "–",
           isWin: isWin,
           foundCount: foundCount,
           mistakes: mistakesMade,
@@ -1288,71 +1028,11 @@
 
     function prepareNextPlayer() {
       document.getElementById("player-name-input").value = "";
-      document.getElementById("player-role-input").value = "";
       document.getElementById("game-panel").classList.add("hidden");
       document.getElementById("start-panel").classList.remove("hidden");
       document.getElementById("player-name-input").focus();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-
-    function scrollToResultsTable() {
-      document.getElementById("results-section").scrollIntoView({ behavior: "smooth" });
-    }
-
-    function renderResultsTable(records) {
-      const tbody = document.getElementById("results-tbody");
-
-      document.getElementById("stat-total-plays").textContent = records.length;
-      const winCount = records.filter(r => r.isWin).length;
-      document.getElementById("stat-win-count").textContent = winCount;
-
-      if (records.length > 0) {
-        const avgErr = (records.reduce((acc, r) => acc + Number(r.mistakes || 0), 0) / records.length).toFixed(1);
-        document.getElementById("stat-avg-mistakes").textContent = `${avgErr} / 4`;
-      } else {
-        document.getElementById("stat-avg-mistakes").textContent = "–";
-      }
-
-      if (records.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="8" class="empty-table-msg">
-              Még nincs rögzített kitöltés a Google Táblázatban. Indítsd el a játékot fent!
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      tbody.innerHTML = records.map((rec, idx) => {
-        const sig = `${rec.name}_${rec.timestamp}`;
-        const isLatest = latestRecordSignature && sig === latestRecordSignature;
-        const statusHtml = rec.isWin
-          ? `<span class="status-pill status-win">🏆 Teljesítve (4/4)</span>`
-          : `<span class="status-pill status-lose">🕯️ ${rec.foundCount}/4 csoport</span>`;
-
-        const emojiHtml = (rec.emojiHistory || [])
-          .map(line => `<div>${line}</div>`)
-          .join("");
-
-        return `
-          <tr class="${isLatest ? "latest-row" : ""}">
-            <td><strong>${idx + 1}.</strong></td>
-            <td><strong>${escapeHtml(rec.name)}</strong></td>
-            <td>${escapeHtml(rec.role)}</td>
-            <td>${statusHtml}</td>
-            <td><strong>${rec.mistakes} / 4</strong></td>
-            <td><div class="emoji-seq">${emojiHtml}</div></td>
-            <td style="font-variant-numeric: tabular-nums;">${escapeHtml(rec.durationStr)}</td>
-            <td style="white-space: nowrap; color: var(--text-muted); font-size: 0.82rem;">${escapeHtml(rec.timestamp)}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    // Oldal betöltésekor adatok lekérése a Google Táblázatból
-    renderResultsTable([]);
-    loadResultsFromSheet(true);
   </script>
 </body>
 </html>
