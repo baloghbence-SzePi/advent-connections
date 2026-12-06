@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3. Adventi Játék: Tanári Connections (Kapcsolatok)</title>
+  <style>
+    :root {
+      --bg-pine: #13221c;
+      --card-surface: #fcf9f2;
+      --card-border: rgba(212, 175, 55, 0.35);
+      --gold: #d4af37;
+      --gold-dark: #9e7b18;
+      --gold-soft: #f6e8b8;
+      --text-dark: #1d2420;
+      --text-muted: #5a665f;
+      --tile-bg: #efe8dc;
+      --tile-hover: #e4dac9;
+      --tile-selected: #2d3a34;
+      --tile-selected-text: #ffffff;
+
+      /* Connections kategória színek */
+      --cat-yellow: #f9df6d;
+      --cat-green: #a0c35a;
+      --cat-blue: #b0c4ef;
+      --cat-purple: #ba81c5;
+
+      --danger: #c83e4d;
+      --success: #1f7a53;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1f3a2f 0%, #101c17 75%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding: 20px 14px 56px;
+      line-height: 1.45;
+    }
+
+    .app-wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* FEJLÉC */
+    .hero-header {
+      text-align: center;
+      color: #fdfbf7;
+      margin-bottom: 22px;
+      padding: 18px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 20px;
+      backdrop-filter: blur(6px);
+    }
+
+    .advent-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(212, 175, 55, 0.2);
+      border: 1px solid var(--gold);
+      color: var(--gold-soft);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .hero-header h1 {
+      font-size: clamp(1.45rem, 3.6vw, 2.05rem);
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .hero-header p {
+      font-size: 0.94rem;
+      color: #cfe0d7;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* FŐ KÁRTYÁK */
+    .panel-card {
+      background: var(--card-surface);
+      border: 1.5px solid var(--card-border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+      margin-bottom: 24px;
+    }
+
+    .section-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-heading h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* SZABÁLYOK & SZÍNKÓD JELMAGYARÁZAT */
+    .rules-strip {
+      background: #f3ede0;
+      border-left: 4px solid var(--gold-dark);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+      color: #2f3833;
+    }
+
+    .difficulty-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .legend-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      color: #1c1917;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* INDÍTÓ ŰRLAP */
+    .start-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .start-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #46524b;
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #cfc5b4;
+      background: #ffffff;
+      color: var(--text-dark);
+      font-size: 0.96rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .text-input:focus {
+      border-color: var(--gold-dark);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+    }
+
+    /* JÁTÉK HUD (ÁLLAPOTSÁV) */
+    .game-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f3ede0;
+      border: 1px solid #dfd5c3;
+      border-radius: 14px;
+      padding: 11px 16px;
+      margin-bottom: 16px;
+    }
+
+    .hud-player {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .hud-player span {
+      color: var(--gold-dark);
+      font-weight: 800;
+    }
+
+    .hud-metrics {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .mistakes-box {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #3a453f;
+    }
+
+    .mistake-dots {
+      display: inline-flex;
+      gap: 5px;
+    }
+
+    .mistake-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 0 2px rgba(200, 62, 77, 0.2);
+      transition: transform 0.25s, background 0.25s, opacity 0.25s;
+    }
+
+    .mistake-dot.used {
+      background: #cfc6b8;
+      box-shadow: none;
+      transform: scale(0.78);
+      opacity: 0.55;
+    }
+
+    .timer-badge {
+      background: #ffffff;
+      border: 1px solid #d5cab8;
+      padding: 4px 11px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-dark);
+    }
+
+    /* ÉRTESÍTÉSI SÁV (TOAST) */
+    .toast-area {
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .toast-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      animation: popIn 0.22s ease-out;
+    }
+
+    .toast-warn {
+      background: #fff3cd;
+      border: 1.5px solid #e0a800;
+      color: #664d03;
+    }
+
+    .toast-error {
+      background: #f8d7da;
+      border: 1.5px solid #dc3545;
+      color: #721c24;
+    }
+
+    .toast-success {
+      background: #d1e7dd;
+      border: 1.5px solid #198754;
+      color: #0f5132;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* MEGOLDOTT KATEGÓRIÁK SÁVJAI */
+    .solved-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .solved-banner {
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+      color: #18181b;
+      animation: popIn 0.3s ease-out;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .solved-banner.yellow { background: var(--cat-yellow); }
+    .solved-banner.green  { background: var(--cat-green); }
+    .solved-banner.blue   { background: var(--cat-blue); }
+    .solved-banner.purple { background: var(--cat-purple); }
+
+    .solved-cat-level {
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      opacity: 0.78;
+      margin-bottom: 2px;
+    }
+
+    .solved-cat-title {
+      font-size: 1.04rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+
+    .solved-cat-words {
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    /* 4×4 RÁCS */
+    .word-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 520px) {
+      .word-grid {
+        gap: 7px;
+      }
+    }
+
+    .word-tile {
+      background: var(--tile-bg);
+      border: 2px solid transparent;
+      border-radius: 13px;
+      min-height: 74px;
+      padding: 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: clamp(0.8rem, 2.2vw, 1.02rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--text-dark);
+      cursor: pointer;
+      user-select: none;
+      word-break: break-word;
+      transition: transform 0.12s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .word-tile:hover:not(.selected) {
+      background: var(--tile-hover);
+      transform: translateY(-1px);
+    }
+
+    .word-tile:active {
+      transform: scale(0.96);
+    }
+
+    .word-tile.selected {
+      background: var(--tile-selected);
+      color: var(--tile-selected-text);
+      box-shadow: 0 6px 14px rgba(45, 58, 52, 0.28);
+    }
+
+    .word-tile.shake {
+      animation: tileShake 0.42s ease;
+    }
+
+    @keyframes tileShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    /* VEZÉRLŐGOMBOK */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: transform 0.12s, background-color 0.18s, opacity 0.18s;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #214e3a, #163728);
+      color: #ffffff;
+      border-color: #214e3a;
+      box-shadow: 0 6px 16px rgba(33, 78, 58, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #296148, #1c4432);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-dark);
+      border-color: #bfb5a4;
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #f3ede0;
+      border-color: #8f8472;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #e5be46, #c99e22);
+      color: #1b1606;
+      border-color: #b88e18;
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: linear-gradient(135deg, #f0cb57, #d6aa2b);
+    }
+
+    .btn-sm {
+      font-size: 0.82rem;
+      padding: 8px 14px;
+    }
+
+    /* JÁTÉK VÉGE ÖSSZEGZŐ */
+    .end-summary-box {
+      background: #f4efe4;
+      border: 1.5px solid #d8ccb8;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .end-summary-box h3 {
+      font-size: 1.2rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .guess-history-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      margin: 12px 0 16px;
+      font-size: 1.25rem;
+      letter-spacing: 2px;
+    }
+
+    .sync-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .sync-ok {
+      background: #d1e7dd;
+      color: #0f5132;
+    }
+
+    .sync-pending {
+      background: #fff3cd;
+      color: #664d03;
+    }
+
+    .sync-error {
+      background: #f8d7da;
+      color: #842029;
+    }
+
+    /* KITÖLTÉSEK TÁBLÁZATA */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 540px) {
+      .stats-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-chip {
+      background: #f3ede0;
+      border: 1px solid #dfd4c0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+    }
+
+    .stat-chip .stat-val {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #1c4432;
+    }
+
+    .stat-chip .stat-lbl {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid #ddd2be;
+      border-radius: 14px;
+      background: #ffffff;
+    }
+
+    table.results-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    table.results-table thead {
+      background: #214e3a;
+      color: #ffffff;
+    }
+
+    table.results-table th {
+      padding: 11px 12px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    table.results-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #eee7da;
+      vertical-align: middle;
+    }
+
+    table.results-table tbody tr:nth-child(even) {
+      background: #faf7f0;
+    }
+
+    table.results-table tbody tr.latest-row {
+      background: #fff9db;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-win {
+      background: #d1e7dd;
+      color: #0f5132;
+    }
+
+    .status-lose {
+      background: #f8d7da;
+      color: #842029;
+    }
+
+    .emoji-seq {
+      font-size: 0.82rem;
+      line-height: 1.25;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .empty-table-msg {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- FEJLÉC -->
+    <header class="hero-header">
+      <div class="advent-pill">🕯️🕯️🕯️ 3. Adventi Játék · Tanári Kiadás</div>
+      <h1>Tanári Connections (Kapcsolatok)</h1>
+      <p>Keresd meg a 16 ünnepi és iskolai kifejezés között rejlő 4 darab, egyenként 4 elemű tematikus csoportot!</p>
+    </header>
+
+    <!-- 1. KEZDŐPANEL: NÉV BEKÉRÉSE -->
+    <section id="start-panel" class="panel-card">
+      <div class="section-heading">
+        <h2>🎄 Játékos regisztrációja a kitöltéshez</h2>
+      </div>
+
+      <div class="rules-strip">
+        <strong>Hogyan működik?</strong> Jelölj ki egyszerre <strong>4 összetartozó szót</strong> a 4×4-es táblán, majd kattints a <em>Beküldés</em> gombra! Összesen <strong>4 hibalehetőséged</strong> van. A kategóriák nehézségi szint szerint nehezednek:
+        <div class="difficulty-legend">
+          <span class="legend-badge" style="background: var(--cat-yellow);">🟨 Sárga: Könnyű</span>
+          <span class="legend-badge" style="background: var(--cat-green);">🟩 Zöld: Közepes</span>
+          <span class="legend-badge" style="background: var(--cat-blue);">🟦 Kék: Nehéz</span>
+          <span class="legend-badge" style="background: var(--cat-purple);">🟪 Lila: Csavaros / Szójátékos</span>
+        </div>
+      </div>
+
+      <div class="start-grid">
+        <div>
+          <label class="field-label" for="player-name-input">Játékos / Tanár neve *</label>
+          <input type="text" id="player-name-input" class="text-input" placeholder="Pl. Kovács Anna"
+            onkeydown="if(event.key==='Enter') startGame()" />
+        </div>
+        <div>
+          <label class="field-label" for="player-role-input">Szak / Osztály / Megjegyzés (opcionális)</label>
+          <input type="text" id="player-role-input" class="text-input" placeholder="Pl. Magyar–történelem"
+            onkeydown="if(event.key==='Enter') startGame()" />
+        </div>
+      </div>
+
+      <div id="start-error" class="toast-pill toast-error hidden" style="margin-bottom: 14px;">
+        ⚠️ Kérlek, írd be a nevedet a játék indításához, hogy rögzíteni tudjuk a kitöltésedet!
+      </div>
+
+      <button type="button" class="btn btn-primary" style="width: 100%; font-size: 1rem; padding: 13px 22px;" onclick="startGame()">
+        ▶️ Játék indítása
+      </button>
+    </section>
+
+    <!-- 2. AKTÍV JÁTÉKTÉR -->
+    <section id="game-panel" class="panel-card hidden">
+      <!-- Állapotsáv -->
+      <div class="game-hud">
+        <div class="hud-player">
+          Játékos: <span id="hud-player-display"></span>
+        </div>
+        <div class="hud-metrics">
+          <div class="mistakes-box">
+            <span>Hibalehetőségek (<span id="mistakes-left-text">4</span>/4):</span>
+            <div class="mistake-dots" id="mistake-dots">
+              <span class="mistake-dot" id="dot-0"></span>
+              <span class="mistake-dot" id="dot-1"></span>
+              <span class="mistake-dot" id="dot-2"></span>
+              <span class="mistake-dot" id="dot-3"></span>
+            </div>
+          </div>
+          <div class="timer-badge">⏱️ <span id="game-timer">00:00</span></div>
+        </div>
+      </div>
+
+      <!-- Visszajelző üzenet -->
+      <div class="toast-area">
+        <div id="game-toast" class="toast-pill hidden"></div>
+      </div>
+
+      <!-- Megoldott kategóriák helye -->
+      <div id="solved-categories-container" class="solved-stack"></div>
+
+      <!-- 4x4 Szórács -->
+      <div id="word-grid" class="word-grid"></div>
+
+      <!-- Vezérlőgombok -->
+      <div id="active-controls" class="controls-row">
+        <button type="button" class="btn btn-outline" onclick="shuffleGrid()">
+          🔀 Keverés
+        </button>
+        <button type="button" class="btn btn-outline" id="btn-deselect" onclick="deselectAll()" disabled>
+          ✖️ Kijelölés törlése
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-submit" onclick="submitSelection()" disabled>
+          ✔️ Beküldés (<span id="selected-count">0</span>/4)
+        </button>
+      </div>
+
+      <!-- Játék vége összegző doboz -->
+      <div id="end-summary" class="end-summary-box hidden">
+        <h3 id="end-title"></h3>
+        <p id="end-subtitle" style="color: var(--text-muted); font-size: 0.94rem; margin-bottom: 10px;"></p>
+        <div id="end-sync-badge" class="sync-status-badge sync-pending">⏳ Mentés a Google Táblázatba...</div>
+        <div id="end-emoji-grid" class="guess-history-visual"></div>
+        <div class="controls-row">
+          <button type="button" class="btn btn-gold" onclick="prepareNextPlayer()">
+            🔄 Új kitöltés indítása (következő játékos)
+          </button>
+          <button type="button" class="btn btn-outline" onclick="scrollToResultsTable()">
+            📊 Ugrás a kitöltések táblázatához ↓
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. KITÖLTÉSEKET ÖSSZEGYŰJTŐ TÁBLÁZAT (GOOGLE SHEETS) -->
+    <section id="results-section" class="panel-card">
+      <div class="section-heading">
+        <h2>📋 Kitöltések összesítő táblázata</h2>
+        <span id="connection-status-pill" class="sync-status-badge sync-pending">⏳ Kapcsolódás a Google Táblázathoz...</span>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-chip">
+          <div class="stat-val" id="stat-total-plays">0</div>
+          <div class="stat-lbl">Összes kitöltés</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-val" id="stat-win-count">0</div>
+          <div class="stat-lbl">Teljesített (4/4)</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-val" id="stat-avg-mistakes">–</div>
+          <div class="stat-lbl">Átlagos hibaszám</div>
+        </div>
+      </div>
+
+      <div class="table-toolbar">
+        <span style="font-size: 0.84rem; color: var(--text-muted); font-weight: 600;">
+          Minden befejezett játék automatikusan mentődik a Google Táblázat „Eredmények” munkalapjára.
+        </span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="loadResultsFromSheet(false)">
+          🔄 Táblázat frissítése
+        </button>
+      </div>
+
+      <div id="table-feedback" class="toast-pill toast-success hidden" style="margin-bottom: 10px;"></div>
+
+      <div class="table-scroll">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Játékos neve</th>
+              <th>Szak / Megjegyzés</th>
+              <th>Eredmény</th>
+              <th>Hibák</th>
+              <th>Tippelési menet</th>
+              <th>Idő</th>
+              <th>Időpont</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // IDE ILLESZD BE A GOOGLE APPS SCRIPT WEBALKALMAZÁS (/exec) LINKJÉT!
+    // =========================================================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw2W45ipxkTBntEJy9Pakir44oTQiPWje3nD2j1h0Iu6tFe8alSX5EKqMSU2ZG2lSMqkw/exec";
+
+    const MAX_MISTAKES = 4;
+
+    const CATEGORIES = [
+      {
+        id: "yellow",
+        colorClass: "yellow",
+        emoji: "🟨",
+        levelLabel: "Sárga · Könnyű",
+        title: "Karácsonyi vacsora klasszikusai",
+        words: ["Bejgli", "Halászlé", "Töltött káposzta", "Zserbó"]
+      },
+      {
+        id: "green",
+        colorClass: "green",
+        emoji: "🟩",
+        levelLabel: "Zöld · Közepes",
+        title: "Iskolai adventi dekoráció és kézműveskedés",
+        words: ["Koszorú", "Angyalka", "Mézeskalács", "Girland"]
+      },
+      {
+        id: "blue",
+        colorClass: "blue",
+        emoji: "🟦",
+        levelLabel: "Kék · Nehéz",
+        title: "Karácsonyi dalok kezdőszavai",
+        words: ["Pásztorok", "Csendes", "Mennyből", "Kiskarácsony"]
+      },
+      {
+        id: "purple",
+        colorClass: "purple",
+        emoji: "🟪",
+        levelLabel: "Lila · Csavaros / Szójátékos",
+        title: "Szavak, amelyek elé tehető a „TÉLI” szó",
+        words: ["Álom", "Gumi", "Kabát", "Szünet"]
+      }
+    ];
+
+    let currentPlayerName = "";
+    let currentPlayerRole = "";
+    let remainingTiles = [];
+    let selectedWords = [];
+    let solvedCategories = [];
+    let mistakesMade = 0;
+    let previousGuesses = [];
+    let guessHistoryRows = [];
+    let elapsedSeconds = 0;
+    let timerInterval = null;
+    let gameEnded = false;
+    let resultSaved = false;
+    let latestRecordSignature = null;
+    let toastTimeout = null;
+    let allRecords = [];
+
+    function isScriptConfigured() {
+      return SCRIPT_URL && SCRIPT_URL.startsWith("https://script.google.com/");
+    }
+
+    function showTableFeedback(msg, isError = false) {
+      const el = document.getElementById("table-feedback");
+      el.className = isError ? "toast-pill toast-error" : "toast-pill toast-success";
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3500);
+    }
+
+    /**
+     * Befejezett játék mentése a Google Táblázatba (Apps Script Web App POST)
+     */
+    async function saveRecordToSheet(record) {
+      const syncBadge = document.getElementById("end-sync-badge");
+      syncBadge.className = "sync-status-badge sync-pending";
+      syncBadge.textContent = "⏳ Mentés a Google Táblázatba...";
+
+      allRecords = [...allRecords, record];
+      renderResultsTable(allRecords);
+
+      if (!isScriptConfigured()) {
+        syncBadge.className = "sync-status-badge sync-error";
+        syncBadge.textContent = "⚠️ Még nincs beillesztve a SCRIPT_URL az index.html kódjába!";
+        return;
+      }
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(record)
+        });
+
+        const data = await response.json();
+        if (data && data.status === "ok") {
+          syncBadge.className = "sync-status-badge sync-ok";
+          syncBadge.textContent = "✅ Sikeresen rögzítve a Google Táblázatban!";
+          await loadResultsFromSheet(true);
+        } else {
+          throw new Error((data && data.message) || "Hiba történt a mentéskor.");
+        }
+      } catch (err) {
+        try {
+          await fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+              "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify(record)
+          });
+          syncBadge.className = "sync-status-badge sync-ok";
+          syncBadge.textContent = "✅ Elküldve a Google Táblázatba!";
+          setTimeout(() => loadResultsFromSheet(true), 1500);
+        } catch (fallbackErr) {
+          syncBadge.className = "sync-status-badge sync-error";
+          syncBadge.textContent = "⚠️ Nem sikerült csatlakozni a Google Táblázathoz.";
+        }
+      }
+    }
+
+    /**
+     * Összes kitöltés betöltése a Google Táblázatból (Apps Script Web App GET)
+     */
+    async function loadResultsFromSheet(silent = true) {
+      const pill = document.getElementById("connection-status-pill");
+
+      if (!isScriptConfigured()) {
+        pill.className = "sync-status-badge sync-error";
+        pill.textContent = "⚠️ Add meg a SCRIPT_URL-t az index.html fájlban";
+        renderResultsTable(allRecords);
+        return;
+      }
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "GET",
+          redirect: "follow"
+        });
+        const data = await response.json();
+
+        if (data && data.status === "ok" && Array.isArray(data.records)) {
+          allRecords = data.records;
+          renderResultsTable(allRecords);
+          pill.className = "sync-status-badge sync-ok";
+          pill.textContent = "🟢 Google Táblázat csatlakoztatva";
+          if (!silent) {
+            showTableFeedback("✅ A Google Táblázat adatai frissültek!");
+          }
+        } else {
+          throw new Error("Érvénytelen válasz a táblázattól.");
+        }
+      } catch (err) {
+        pill.className = "sync-status-badge sync-error";
+        pill.textContent = "⚠️ Kapcsolódási hiba (ellenőrizd a jogosultságot: Bárki)";
+        if (!silent) {
+          showTableFeedback("⚠️ Nem sikerült lekérdezni a Google Táblázatot.", true);
+        }
+      }
+    }
+
+    function formatDuration(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function formatTimestamp(dateObj) {
+      const y = dateObj.getFullYear();
+      const mo = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      const h = String(dateObj.getHours()).padStart(2, "0");
+      const mi = String(dateObj.getMinutes()).padStart(2, "0");
+      return `${y}.${mo}.${d}. ${h}:${mi}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(message, type = "warn", durationMs = 2800) {
+      const toast = document.getElementById("game-toast");
+      clearTimeout(toastTimeout);
+      toast.className = `toast-pill toast-${type}`;
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+
+      if (durationMs > 0) {
+        toastTimeout = setTimeout(() => {
+          toast.classList.add("hidden");
+        }, durationMs);
+      }
+    }
+
+    function hideToast() {
+      clearTimeout(toastTimeout);
+      document.getElementById("game-toast").classList.add("hidden");
+    }
+
+    function startGame() {
+      const nameInput = document.getElementById("player-name-input");
+      const roleInput = document.getElementById("player-role-input");
+      const errEl = document.getElementById("start-error");
+
+      const nameVal = nameInput.value.trim();
+      const roleVal = roleInput.value.trim();
+
+      if (!nameVal) {
+        errEl.classList.remove("hidden");
+        nameInput.focus();
+        return;
+      }
+
+      errEl.classList.add("hidden");
+      currentPlayerName = nameVal;
+      currentPlayerRole = roleVal;
+
+      remainingTiles = [];
+      CATEGORIES.forEach(cat => {
+        cat.words.forEach(w => {
+          remainingTiles.push({
+            word: w,
+            categoryId: cat.id,
+            emoji: cat.emoji
+          });
+        });
+      });
+
+      for (let i = remainingTiles.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [remainingTiles[i], remainingTiles[j]] = [remainingTiles[j], remainingTiles[i]];
+      }
+
+      selectedWords = [];
+      solvedCategories = [];
+      mistakesMade = 0;
+      previousGuesses = [];
+      guessHistoryRows = [];
+      elapsedSeconds = 0;
+      gameEnded = false;
+      resultSaved = false;
+
+      document.getElementById("hud-player-display").textContent =
+        currentPlayerRole ? `${currentPlayerName} (${currentPlayerRole})` : currentPlayerName;
+
+      document.getElementById("start-panel").classList.add("hidden");
+      document.getElementById("game-panel").classList.remove("hidden");
+      document.getElementById("active-controls").classList.remove("hidden");
+      document.getElementById("end-summary").classList.add("hidden");
+      hideToast();
+
+      updateMistakesUI();
+      renderSolvedCategories();
+      renderWordGrid();
+      updateActionButtons();
+
+      clearInterval(timerInterval);
+      document.getElementById("game-timer").textContent = "00:00";
+      timerInterval = setInterval(() => {
+        if (!gameEnded) {
+          elapsedSeconds++;
+          document.getElementById("game-timer").textContent = formatDuration(elapsedSeconds);
+        }
+      }, 1000);
+    }
+
+    function updateMistakesUI() {
+      const left = Math.max(0, MAX_MISTAKES - mistakesMade);
+      document.getElementById("mistakes-left-text").textContent = left;
+      for (let i = 0; i < MAX_MISTAKES; i++) {
+        const dot = document.getElementById(`dot-${i}`);
+        if (i < left) {
+          dot.classList.remove("used");
+        } else {
+          dot.classList.add("used");
+        }
+      }
+    }
+
+    function renderSolvedCategories() {
+      const container = document.getElementById("solved-categories-container");
+      container.innerHTML = solvedCategories.map(cat => `
+        <div class="solved-banner ${cat.colorClass}">
+          <div class="solved-cat-level">${escapeHtml(cat.levelLabel)}</div>
+          <div class="solved-cat-title">${escapeHtml(cat.title)}</div>
+          <div class="solved-cat-words">${cat.words.map(w => escapeHtml(w.toUpperCase())).join(", ")}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderWordGrid(shakeSelected = false) {
+      const grid = document.getElementById("word-grid");
+      grid.innerHTML = remainingTiles.map(tile => {
+        const isSelected = selectedWords.includes(tile.word);
+        const classes = ["word-tile"];
+        if (isSelected) classes.push("selected");
+        if (isSelected && shakeSelected) classes.push("shake");
+
+        return `
+          <button type="button"
+                  class="${classes.join(" ")}"
+                  onclick="toggleWordSelection('${escapeHtml(tile.word).replace(/'/g, "\\'")}')">
+            ${escapeHtml(tile.word)}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function toggleWordSelection(word) {
+      if (gameEnded) return;
+      const idx = selectedWords.indexOf(word);
+      if (idx > -1) {
+        selectedWords.splice(idx, 1);
+      } else {
+        if (selectedWords.length >= 4) {
+          showToast("Egyszerre legfeljebb 4 szót jelölhetsz ki!", "warn", 1800);
+          return;
+        }
+        selectedWords.push(word);
+      }
+      renderWordGrid(false);
+      updateActionButtons();
+    }
+
+    function deselectAll() {
+      if (gameEnded) return;
+      selectedWords = [];
+      renderWordGrid(false);
+      updateActionButtons();
+    }
+
+    function shuffleGrid() {
+      if (gameEnded) return;
+      for (let i = remainingTiles.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [remainingTiles[i], remainingTiles[j]] = [remainingTiles[j], remainingTiles[i]];
+      }
+      renderWordGrid(false);
+    }
+
+    function updateActionButtons() {
+      const count = selectedWords.length;
+      document.getElementById("selected-count").textContent = count;
+      document.getElementById("btn-deselect").disabled = count === 0;
+      document.getElementById("btn-submit").disabled = count !== 4;
+    }
+
+    function submitSelection() {
+      if (gameEnded || selectedWords.length !== 4) return;
+
+      const guessSignature = [...selectedWords].sort().join("|");
+      if (previousGuesses.includes(guessSignature)) {
+        showToast("⚠️ Ezt a 4 szót már kipróbáltad!", "warn", 2400);
+        renderWordGrid(true);
+        return;
+      }
+      previousGuesses.push(guessSignature);
+
+      const guessedTiles = selectedWords.map(w => remainingTiles.find(t => t.word === w));
+      const guessEmojis = guessedTiles.map(t => t.emoji).join("");
+      guessHistoryRows.push(guessEmojis);
+
+      const categoryCounts = {};
+      guessedTiles.forEach(t => {
+        categoryCounts[t.categoryId] = (categoryCounts[t.categoryId] || 0) + 1;
+      });
+
+      const entries = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]);
+      const [topCategoryId, topCount] = entries[0];
+
+      if (topCount === 4) {
+        const matchedCat = CATEGORIES.find(c => c.id === topCategoryId);
+        solvedCategories.push(matchedCat);
+        remainingTiles = remainingTiles.filter(t => t.categoryId !== topCategoryId);
+        selectedWords = [];
+
+        renderSolvedCategories();
+        renderWordGrid(false);
+        updateActionButtons();
+
+        if (solvedCategories.length === CATEGORIES.length) {
+          finishGame(true);
+        } else {
+          showToast(`✨ Találat! (${matchedCat.title})`, "success", 2200);
+        }
+        return;
+      }
+
+      mistakesMade++;
+      updateMistakesUI();
+
+      if (mistakesMade >= MAX_MISTAKES) {
+        selectedWords = [];
+        const unsolvedCats = CATEGORIES.filter(c => !solvedCategories.some(sc => sc.id === c.id));
+        unsolvedCats.forEach(c => solvedCategories.push(c));
+        remainingTiles = [];
+
+        renderSolvedCategories();
+        renderWordGrid(false);
+        updateActionButtons();
+        finishGame(false);
+        return;
+      }
+
+      const left = MAX_MISTAKES - mistakesMade;
+      if (topCount === 3) {
+        showToast(`🕯️ Egy híján! (3/4 találat egy csoportból · Még ${left} hiba maradt)`, "warn", 3200);
+      } else {
+        showToast(`❌ Nem alkotnak egy csoportot! Még ${left} hibalehetőséged maradt.`, "error", 2800);
+      }
+      renderWordGrid(true);
+    }
+
+    function finishGame(isWin) {
+      gameEnded = true;
+      clearInterval(timerInterval);
+      hideToast();
+
+      document.getElementById("active-controls").classList.add("hidden");
+      const endBox = document.getElementById("end-summary");
+      endBox.classList.remove("hidden");
+
+      const foundCount = isWin ? 4 : (4 - CATEGORIES.filter(c => !guessHistoryRows.some(r => r === c.emoji.repeat(4))).length);
+
+      if (isWin) {
+        document.getElementById("end-title").textContent = "🎉 Gratulálunk! Sikeresen teljesítetted a Tanári Connections-t!";
+        document.getElementById("end-subtitle").textContent =
+          `Mind a 4 csoportot megtaláltad ${mistakesMade} hibával, ${formatDuration(elapsedSeconds)} alatt.`;
+      } else {
+        document.getElementById("end-title").textContent = "🕯️ Elfogyott a 4 hibalehetőség – íme a megoldás!";
+        document.getElementById("end-subtitle").textContent =
+          `Megtalált csoportok: ${foundCount}/4 · Időtartam: ${formatDuration(elapsedSeconds)}.`;
+      }
+
+      document.getElementById("end-emoji-grid").innerHTML = guessHistoryRows
+        .map(row => `<div>${row}</div>`)
+        .join("");
+
+      if (!resultSaved) {
+        resultSaved = true;
+        const ts = formatTimestamp(new Date());
+        latestRecordSignature = `${currentPlayerName}_${ts}`;
+        const record = {
+          name: currentPlayerName,
+          role: currentPlayerRole || "–",
+          isWin: isWin,
+          foundCount: foundCount,
+          mistakes: mistakesMade,
+          emojiHistory: [...guessHistoryRows],
+          durationSec: elapsedSeconds,
+          durationStr: formatDuration(elapsedSeconds),
+          timestamp: ts
+        };
+        saveRecordToSheet(record);
+      }
+    }
+
+    function prepareNextPlayer() {
+      document.getElementById("player-name-input").value = "";
+      document.getElementById("player-role-input").value = "";
+      document.getElementById("game-panel").classList.add("hidden");
+      document.getElementById("start-panel").classList.remove("hidden");
+      document.getElementById("player-name-input").focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function scrollToResultsTable() {
+      document.getElementById("results-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderResultsTable(records) {
+      const tbody = document.getElementById("results-tbody");
+
+      document.getElementById("stat-total-plays").textContent = records.length;
+      const winCount = records.filter(r => r.isWin).length;
+      document.getElementById("stat-win-count").textContent = winCount;
+
+      if (records.length > 0) {
+        const avgErr = (records.reduce((acc, r) => acc + Number(r.mistakes || 0), 0) / records.length).toFixed(1);
+        document.getElementById("stat-avg-mistakes").textContent = `${avgErr} / 4`;
+      } else {
+        document.getElementById("stat-avg-mistakes").textContent = "–";
+      }
+
+      if (records.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="empty-table-msg">
+              Még nincs rögzített kitöltés a Google Táblázatban. Indítsd el a játékot fent!
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = records.map((rec, idx) => {
+        const sig = `${rec.name}_${rec.timestamp}`;
+        const isLatest = latestRecordSignature && sig === latestRecordSignature;
+        const statusHtml = rec.isWin
+          ? `<span class="status-pill status-win">🏆 Teljesítve (4/4)</span>`
+          : `<span class="status-pill status-lose">🕯️ ${rec.foundCount}/4 csoport</span>`;
+
+        const emojiHtml = (rec.emojiHistory || [])
+          .map(line => `<div>${line}</div>`)
+          .join("");
+
+        return `
+          <tr class="${isLatest ? "latest-row" : ""}">
+            <td><strong>${idx + 1}.</strong></td>
+            <td><strong>${escapeHtml(rec.name)}</strong></td>
+            <td>${escapeHtml(rec.role)}</td>
+            <td>${statusHtml}</td>
+            <td><strong>${rec.mistakes} / 4</strong></td>
+            <td><div class="emoji-seq">${emojiHtml}</div></td>
+            <td style="font-variant-numeric: tabular-nums;">${escapeHtml(rec.durationStr)}</td>
+            <td style="white-space: nowrap; color: var(--text-muted); font-size: 0.82rem;">${escapeHtml(rec.timestamp)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Oldal betöltésekor adatok lekérése a Google Táblázatból
+    renderResultsTable([]);
+    loadResultsFromSheet(true);
+  </script>
+</body>
+</html>
